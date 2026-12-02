@@ -20,18 +20,24 @@ LDFLAGS = -nostdlib \
           -z max-page-size=0x1000 \
           -T linker.ld
 
-KERNEL_C_SOURCES = kernel/core/kernel.c \
+KERNEL_C_SOURCES = kernel/core/exceptions.c \
+		   kernel/core/kernel.c \
                    kernel/arch/x86_64/gdt.c \
-                   kernel/arch/x86_64/idt.c
+                   kernel/arch/x86_64/idt.c \
+                   kernel/drivers/serial.c
 
 KERNEL_ASM_SOURCES = kernel/arch/x86_64/gdt_load.S \
-                     kernel/arch/x86_64/idt_load.S
+                     kernel/arch/x86_64/idt_load.S \
+                     kernel/arch/x86_64/exceptions.S
 
 KERNEL_OBJECTS = $(BUILD_DIR)/kernel.o \
                  $(BUILD_DIR)/gdt.o \
                  $(BUILD_DIR)/gdt_load.o \
                  $(BUILD_DIR)/idt.o \
-                 $(BUILD_DIR)/idt_load.o
+                 $(BUILD_DIR)/idt_load.o \
+                 $(BUILD_DIR)/exceptions.o \
+                 $(BUILD_DIR)/serial.o \
+                 $(BUILD_DIR)/exception_dispatcher.o
 
 KERNEL = $(BUILD_DIR)/kernel.elf
 
@@ -54,7 +60,16 @@ $(BUILD_DIR)/gdt_load.o: kernel/arch/x86_64/gdt_load.S | $(BUILD_DIR)
 $(BUILD_DIR)/idt.o: kernel/arch/x86_64/idt.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(BUILD_DIR)/serial.o: kernel/drivers/serial.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
 $(BUILD_DIR)/idt_load.o: kernel/arch/x86_64/idt_load.S | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/exceptions.o: kernel/arch/x86_64/exceptions.S | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/exception_dispatcher.o: kernel/core/exceptions.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(KERNEL): $(KERNEL_OBJECTS) linker.ld

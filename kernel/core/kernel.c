@@ -1,3 +1,4 @@
+#include "serial.h"
 #include "idt.h"
 #include <stdint.h>
 #include <stddef.h>
@@ -23,56 +24,6 @@ __attribute__((used, section(".limine_requests_end"), aligned(8)))
 static volatile uint64_t requests_end_marker[] =
     LIMINE_REQUESTS_END_MARKER;
 
-static inline void outb(uint16_t port, uint8_t value)
-{
-    __asm__ volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
-}
-
-static inline uint8_t inb(uint16_t port)
-{
-    uint8_t value;
-    __asm__ volatile ("inb %1, %0" : "=a"(value) : "Nd"(port));
-    return value;
-}
-
-static void serial_init(void)
-{
-    outb(0x3F9, 0x00);
-    outb(0x3FB, 0x80);
-    outb(0x3F8, 0x03);
-    outb(0x3F9, 0x00);
-    outb(0x3FB, 0x03);
-    outb(0x3FA, 0xC7);
-    outb(0x3FC, 0x0B);
-}
-
-static void serial_write_char(char c)
-{
-    while ((inb(0x3FD) & 0x20) == 0)
-    {
-    }
-
-    outb(0x3F8, (uint8_t)c);
-}
-
-static void serial_write_string(const char *str)
-{
-    while (*str)
-    {
-        serial_write_char(*str++);
-    }
-}
-
-
-static void serial_write_hex(uint64_t value)
-{
-    static const char digits[] = "0123456789ABCDEF";
-
-    for (int i = 15; i >= 0; i--)
-    {
-        serial_write_char(digits[(value >> (i * 4)) & 0xF]);
-    }
-}
 
 void kernel_main(void)
 {
@@ -136,7 +87,6 @@ void kernel_main(void)
     serial_write_hex(idt_state.limit);
     serial_write_string("\n");
     serial_write_string("Gaming OS: first boot milestone reached!\n");
-
     for (;;)
     {
         __asm__ volatile ("hlt");

@@ -1,3 +1,4 @@
+#include "exceptions.h"
 #include <stdint.h>
 #include "idt.h"
 
@@ -28,6 +29,9 @@ static struct idt_entry idt[IDT_ENTRIES]
 extern void idt_load(const struct idt_pointer *idt_ptr);
 extern void idt_default_handler(void);
 
+extern void isr0(void);
+extern void isr6(void);
+
 static void idt_set_entry(uint8_t vector, void (*handler)(void))
 {
     uint64_t address = (uint64_t)handler;
@@ -51,6 +55,9 @@ void idt_init(void)
     {
         idt_set_entry((uint8_t)i, idt_default_handler);
     }
+    /* CPU exception handlers */
+    idt_set_entry(0, isr0);  // Divide Error (#DE)
+    idt_set_entry(6, isr6);  // Invalid Opcode (#UD)
 
     idt_ptr.limit = sizeof(idt) - 1;
     idt_ptr.base = (uint64_t)&idt[0];
