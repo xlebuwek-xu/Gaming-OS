@@ -1,3 +1,4 @@
+#include "idt.h"
 #include <stdint.h>
 #include <stddef.h>
 #include "limine.h"
@@ -120,7 +121,20 @@ void kernel_main(void)
     serial_write_string("GDT: SS = 0x");
     serial_write_hex(gdt_state.ss);
     serial_write_string("\n");
+    serial_write_string("IDT: loading interrupt descriptor table...\n");
+    idt_init();
+    serial_write_string("IDT: loaded successfully.\n");
 
+    struct idt_state idt_state;
+    idt_read_state(&idt_state);
+
+    serial_write_string("IDT: IDTR base = 0x");
+    serial_write_hex(idt_state.base);
+    serial_write_string("\n");
+
+    serial_write_string("IDT: IDTR limit = 0x");
+    serial_write_hex(idt_state.limit);
+    serial_write_string("\n");
     serial_write_string("Gaming OS: first boot milestone reached!\n");
 
     for (;;)
