@@ -1,6 +1,5 @@
 #include "gdt.h"
 #include "idt.h"
-#include "irq.h"
 #include "keyboard.h"
 #include "pic.h"
 #include "pmm.h"
@@ -59,17 +58,33 @@ void kernel_main(void)
 
     serial_write_string("Limine base revision: supported.\n");
 
-    serial_write_string("GDT: loading...\n");
+    serial_write_string("GDT: loading custom GDT...\n");
     gdt_init();
-    serial_write_string("GDT: loaded.\n");
+    serial_write_string("GDT: loaded successfully.\n");
 
-    serial_write_string("IDT: loading...\n");
+    struct gdt_state gdt_state;
+    gdt_read_state(&gdt_state);
+    serial_write_string("GDT: GDTR base = 0x");
+    serial_write_hex(gdt_state.base);
+    serial_write_string(", limit = 0x");
+    serial_write_hex(gdt_state.limit);
+    serial_write_string("\n");
+
+    serial_write_string("IDT: loading interrupt descriptor table...\n");
     idt_init();
-    serial_write_string("IDT: loaded.\n");
+    serial_write_string("IDT: loaded successfully.\n");
 
-    serial_write_string("PIC: initializing...\n");
+    struct idt_state idt_state;
+    idt_read_state(&idt_state);
+    serial_write_string("IDT: IDTR base = 0x");
+    serial_write_hex(idt_state.base);
+    serial_write_string(", limit = 0x");
+    serial_write_hex(idt_state.limit);
+    serial_write_string("\n");
+
+    serial_write_string("PIC: initializing Programmable Interrupt Controller...\n");
     pic_init();
-    serial_write_string("PIC: initialized; all IRQs masked.\n");
+    serial_write_string("PIC: initialized; all IRQs are masked.\n");
 
     serial_write_string("PMM: initializing from Limine memory map...\n");
     if (memory_map_request.response == NULL ||
@@ -79,18 +94,26 @@ void kernel_main(void)
         kernel_halt();
     }
 
-    struct pmm_stats memory_stats;
-    pmm_get_stats(&memory_stats);
+    struct pmm_stats initial_memory_stats;
+    pmm_get_stats(&initial_memory_stats);
     serial_write_string("PMM: managed pages = ");
-    serial_write_hex(memory_stats.managed_pages);
+    serial_write_hex(initial_memory_stats.managed_pages);
     serial_write_string(", free pages = ");
-    serial_write_hex(memory_stats.free_pages);
+    serial_write_hex(initial_memory_stats.free_pages);
     serial_write_string("\n");
 
     uint64_t test_page = pmm_alloc_page();
     if (test_page == 0 || !pmm_free_page(test_page))
     {
         serial_write_string("ERROR: PMM allocation/free self-test failed.\n");
+        kernel_halt();
+    }
+
+    struct pmm_stats final_memory_stats;
+    pmm_get_stats(&final_memory_stats);
+    if (final_memory_stats.free_pages != initial_memory_stats.free_pages)
+    {
+        serial_write_string("ERROR: PMM free-page count was not restored.\n");
         kernel_halt();
     }
     serial_write_string("PMM: allocate/free self-test passed.\n");
@@ -114,12 +137,23 @@ void kernel_main(void)
 
     __asm__ volatile ("sti" : : : "memory");
 
+    uint64_t last_reported_tick = 0;
+
     for (;;)
     {
         int character = keyboard_getchar();
         if (character >= 0)
         {
             serial_write_char((char)character);
+        }
+
+        uint64_t current_ticks = timer_get_ticks();
+        if (current_ticks - last_reported_tick >= 1000)
+        {
+            last_reported_tick += 1000;
+            serial_write_string("\nTimer: ticks = ");
+            serial_write_hex(current_ticks);
+            serial_write_string("\n");
         }
 
         __asm__ volatile ("hlt");
