@@ -4,7 +4,7 @@
 #include "pit.h"
 #include "pic.h"
 
-static volatile uint64_t ticks = 0;
+static volatile uint64_t ticks;
 
 static void timer_handler(void)
 {
@@ -18,6 +18,7 @@ void timer_init(uint32_t frequency)
         return;
     }
 
+    ticks = 0;
     irq_register_handler(0, timer_handler);
     pit_init(frequency);
     pic_unmask_irq(0);

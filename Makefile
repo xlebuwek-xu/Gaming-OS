@@ -22,7 +22,9 @@ LDFLAGS = -nostdlib \
 
 KERNEL_C_SOURCES = kernel/core/exceptions.c \
                    kernel/core/irq.c \
+                   kernel/core/pmm.c \
                    kernel/core/timer.c \
+                   kernel/drivers/keyboard.c \
                    kernel/drivers/pic.c \
                    kernel/drivers/pit.c \
                    kernel/core/kernel.c \
@@ -41,6 +43,8 @@ KERNEL_OBJECTS = $(BUILD_DIR)/kernel.o \
                  $(BUILD_DIR)/pic.o \
                  $(BUILD_DIR)/pit.o \
                  $(BUILD_DIR)/timer.o \
+                 $(BUILD_DIR)/pmm.o \
+                 $(BUILD_DIR)/keyboard.o \
                  $(BUILD_DIR)/gdt.o \
                  $(BUILD_DIR)/gdt_load.o \
                  $(BUILD_DIR)/idt.o \
@@ -68,6 +72,12 @@ $(BUILD_DIR)/irqs.o: kernel/arch/x86_64/irqs.S | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/timer.o: kernel/core/timer.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/pmm.o: kernel/core/pmm.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/keyboard.o: kernel/drivers/keyboard.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/gdt.o: kernel/arch/x86_64/gdt.c | $(BUILD_DIR)
