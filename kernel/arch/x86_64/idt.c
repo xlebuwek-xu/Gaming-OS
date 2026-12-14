@@ -31,6 +31,22 @@ extern void idt_default_handler(void);
 
 extern void isr0(void);
 extern void isr6(void);
+extern void irq0(void);
+extern void irq1(void);
+extern void irq2(void);
+extern void irq3(void);
+extern void irq4(void);
+extern void irq5(void);
+extern void irq6(void);
+extern void irq7(void);
+extern void irq8(void);
+extern void irq9(void);
+extern void irq10(void);
+extern void irq11(void);
+extern void irq12(void);
+extern void irq13(void);
+extern void irq14(void);
+extern void irq15(void);
 
 static void idt_set_entry(uint8_t vector, void (*handler)(void))
 {
@@ -55,9 +71,28 @@ void idt_init(void)
     {
         idt_set_entry((uint8_t)i, idt_default_handler);
     }
+
     /* CPU exception handlers */
-    idt_set_entry(0, isr0);  // Divide Error (#DE)
-    idt_set_entry(6, isr6);  // Invalid Opcode (#UD)
+    idt_set_entry(0, isr0);
+    idt_set_entry(6, isr6);
+
+    /* Hardware IRQ handlers */
+    idt_set_entry(0x20, irq0);
+    idt_set_entry(0x21, irq1);
+    idt_set_entry(0x22, irq2);
+    idt_set_entry(0x23, irq3);
+    idt_set_entry(0x24, irq4);
+    idt_set_entry(0x25, irq5);
+    idt_set_entry(0x26, irq6);
+    idt_set_entry(0x27, irq7);
+    idt_set_entry(0x28, irq8);
+    idt_set_entry(0x29, irq9);
+    idt_set_entry(0x2A, irq10);
+    idt_set_entry(0x2B, irq11);
+    idt_set_entry(0x2C, irq12);
+    idt_set_entry(0x2D, irq13);
+    idt_set_entry(0x2E, irq14);
+    idt_set_entry(0x2F, irq15);
 
     idt_ptr.limit = sizeof(idt) - 1;
     idt_ptr.base = (uint64_t)&idt[0];

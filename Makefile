@@ -21,16 +21,24 @@ LDFLAGS = -nostdlib \
           -T linker.ld
 
 KERNEL_C_SOURCES = kernel/core/exceptions.c \
-		   kernel/core/kernel.c \
+                   kernel/drivers/pit.c \
+		   kernel/core/irq.c \
+                   kernel/drivers/pic.c \
+                   kernel/core/kernel.c \
                    kernel/arch/x86_64/gdt.c \
                    kernel/arch/x86_64/idt.c \
                    kernel/drivers/serial.c
 
 KERNEL_ASM_SOURCES = kernel/arch/x86_64/gdt_load.S \
                      kernel/arch/x86_64/idt_load.S \
-                     kernel/arch/x86_64/exceptions.S
+                     kernel/arch/x86_64/exceptions.S \
+                     kernel/arch/x86_64/irqs.S
 
 KERNEL_OBJECTS = $(BUILD_DIR)/kernel.o \
+                 $(BUILD_DIR)/irq.o \
+                 $(BUILD_DIR)/irqs.o \
+		 $(BUILD_DIR)/pic.o \
+                 $(BUILD_DIR)/pit.o \
                  $(BUILD_DIR)/gdt.o \
                  $(BUILD_DIR)/gdt_load.o \
                  $(BUILD_DIR)/idt.o \
@@ -51,6 +59,12 @@ $(BUILD_DIR):
 $(BUILD_DIR)/kernel.o: kernel/core/kernel.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(BUILD_DIR)/irq.o: kernel/core/irq.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/irqs.o: kernel/arch/x86_64/irqs.S | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
 $(BUILD_DIR)/gdt.o: kernel/arch/x86_64/gdt.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
@@ -61,6 +75,12 @@ $(BUILD_DIR)/idt.o: kernel/arch/x86_64/idt.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/serial.o: kernel/drivers/serial.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/pic.o: kernel/drivers/pic.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/pit.o: kernel/drivers/pit.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/idt_load.o: kernel/arch/x86_64/idt_load.S | $(BUILD_DIR)

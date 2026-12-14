@@ -1,3 +1,4 @@
+#include "pic.h"
 #include "serial.h"
 #include "idt.h"
 #include <stdint.h>
@@ -75,7 +76,9 @@ void kernel_main(void)
     serial_write_string("IDT: loading interrupt descriptor table...\n");
     idt_init();
     serial_write_string("IDT: loaded successfully.\n");
-
+    serial_write_string("PIC: initializing Programmable Interrupt Controller...\n");
+    pic_init();
+    serial_write_string("PIC: initialized successfully. All IRQs are masked.\n");
     struct idt_state idt_state;
     idt_read_state(&idt_state);
 
