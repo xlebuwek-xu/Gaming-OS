@@ -21,9 +21,10 @@ LDFLAGS = -nostdlib \
           -T linker.ld
 
 KERNEL_C_SOURCES = kernel/core/exceptions.c \
-                   kernel/drivers/pit.c \
-		   kernel/core/irq.c \
+                   kernel/core/irq.c \
+                   kernel/core/timer.c \
                    kernel/drivers/pic.c \
+                   kernel/drivers/pit.c \
                    kernel/core/kernel.c \
                    kernel/arch/x86_64/gdt.c \
                    kernel/arch/x86_64/idt.c \
@@ -37,8 +38,9 @@ KERNEL_ASM_SOURCES = kernel/arch/x86_64/gdt_load.S \
 KERNEL_OBJECTS = $(BUILD_DIR)/kernel.o \
                  $(BUILD_DIR)/irq.o \
                  $(BUILD_DIR)/irqs.o \
-		 $(BUILD_DIR)/pic.o \
+                 $(BUILD_DIR)/pic.o \
                  $(BUILD_DIR)/pit.o \
+                 $(BUILD_DIR)/timer.o \
                  $(BUILD_DIR)/gdt.o \
                  $(BUILD_DIR)/gdt_load.o \
                  $(BUILD_DIR)/idt.o \
@@ -63,6 +65,9 @@ $(BUILD_DIR)/irq.o: kernel/core/irq.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/irqs.o: kernel/arch/x86_64/irqs.S | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/timer.o: kernel/core/timer.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/gdt.o: kernel/arch/x86_64/gdt.c | $(BUILD_DIR)
